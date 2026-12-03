@@ -45,8 +45,8 @@ self-hosted Unbounded + Golos Text fonts and Leaflet (no CDNs).
 - Icons: `static/icons/*` built by `manage.py make_icons` from `static/img/logo.png` (rerun when an SVG/bigger logo
   arrives); `/favicon.ico`, `/apple-touch-icon.png`, `/site.webmanifest` served from the site root (`core/views.py`).
 - Deploy: host nginx on the timkon.uz server, `deploy/nginx/animalplanet.conf` → `/etc/nginx/conf.d/` (picked up by the
-  default `include conf.d/*.conf`). Final hand-edited HTTPS config, same layout as zooplaneta.conf: certificate first with
-  `certbot certonly --nginx`, one redirect http/www → https://animalplanet.uz, HSTS, /media/ from the host; app on 127.0.0.1:8031.
+  default `include conf.d/*.conf`). Plain HTTP only (www → animalplanet.uz, /media/ from the host, proxy to 127.0.0.1:8031);
+  HTTPS/certificate is set up on the server by Kamol — keep certificate paths out of the repo.
 - `leads/` — JobApplication / PartnerRequest / Feedback, Wagtail ModelViewSets («Заявки», CSV export).
   CVs in `PRIVATE_MEDIA_ROOT`, downloaded only via `/cms/leads/resume/<name>` (needs view perm).
 
