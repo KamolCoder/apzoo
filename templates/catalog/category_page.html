@@ -11,7 +11,7 @@
       {% find_page "stores.StoreIndexPage" as stores_index %}
       {% if stores_index %}<div class="btns"><a class="pill pill-or pill-lg" href="{% pageurl stores_index %}"><svg class="icon"><use href="#i-pin"/></svg>{% t "find_store" %}</a></div>{% endif %}
     </div>
-    <div class="phead-media framed">{% if page.image %}{% srcset_image page.image fill-{720x540,1200x900} format-webp sizes="(max-width: 960px) 100vw, 45vw" alt="" %}{% else %}{% include "includes/ph.html" %}{% endif %}</div>
+    <div class="phead-media framed">{% if page.image %}{% srcset_image page.image fill-{720x540,1200x900} format-webp sizes="(max-width: 960px) 100vw, 45vw" alt="" %}{% elif page.has_silhouette %}<span class="ph sil-ph">{% include "catalog/includes/cat_icon.html" with icon=page.icon big=1 %}</span>{% else %}{% include "includes/ph.html" %}{% endif %}</div>
   </div>
 </header>
 {% if page.subcategory_list %}

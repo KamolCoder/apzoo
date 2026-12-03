@@ -7,7 +7,7 @@
     <div class="cats reveal-group">
       {% for c in categories %}
       <a class="cat" href="{% pageurl c %}">
-        <span class="cat-media">{% if c.image %}{% image c.image fill-720x560 format-webp loading="lazy" alt="" %}{% else %}{% include "includes/ph.html" %}{% endif %}<span class="cat-ic">{% include "catalog/includes/cat_icon.html" with icon=c.icon %}</span></span>
+        <span class="cat-media">{% if c.image %}{% image c.image fill-720x560 format-webp loading="lazy" alt="" %}<span class="cat-ic">{% include "catalog/includes/cat_icon.html" with icon=c.icon %}</span>{% elif c.has_silhouette %}<span class="ph sil-ph">{% include "catalog/includes/cat_icon.html" with icon=c.icon big=1 %}</span>{% else %}{% include "includes/ph.html" %}<span class="cat-ic">{% include "catalog/includes/cat_icon.html" with icon=c.icon %}</span>{% endif %}</span>
         <span class="cat-body">
           <small>{{ forloop.counter|two_digits }}</small>
           <h2>{{ c.title }}</h2>

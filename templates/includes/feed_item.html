@@ -1,0 +1,16 @@
+{% load wagtailcore_tags wagtailimages_tags site_tags %}{# one card of the home feed: a PromoPage or a NewsPage (item), lead = the big one #}
+{% with is_promo=item.date_from %}
+<a class="fi{% if lead %} fi-lead{% endif %}" href="{% pageurl item %}">
+  <span class="fi-media">
+    {% if item.image %}{% if lead %}{% image item.image fill-960x720 format-webp loading="lazy" alt="" %}{% else %}{% image item.image fill-320x320 format-webp loading="lazy" alt="" %}{% endif %}{% else %}{% include "includes/ph.html" %}{% endif %}
+    {% if is_promo and item.badge %}<span class="deal-badge">{{ item.badge }}</span>{% endif %}
+  </span>
+  <span class="fi-body">
+    <small><em class="fi-tag{% if is_promo %} fi-tag-or{% endif %}">{% if is_promo %}{% t "tag_promo" %}{% elif item.kind and item.kind != "news" %}{{ item.kind_label }}{% else %}{% t "tag_news" %}{% endif %}</em>
+      {% if is_promo %}{% t "until" %} {{ item.date_to|short_date }}{% else %}{{ item.date|human_date }}{% endif %}</small>
+    <b>{{ item.title }}</b>
+    {% if lead and item.summary %}<span class="fi-text">{{ item.summary }}</span>{% endif %}
+    {% if is_promo and item.new_price %}<span class="price">{% if item.old_price %}<s>{{ item.old_price }}</s>{% endif %}<em>{{ item.new_price }}</em></span>{% endif %}
+  </span>
+</a>
+{% endwith %}

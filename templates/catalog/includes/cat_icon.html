@@ -1,1 +1,1 @@
-{% if icon == "paw" %}<svg viewBox="0 0 100 100" class="icon"><use href="#i-paw"/></svg>{% else %}<svg class="icon"><use href="#i-{{ icon }}"/></svg>{% endif %}
+{% if big and icon in "cat dog bird fish rodent reptile vet" %}<svg viewBox="0 0 100 100" class="sil" aria-hidden="true"><use href="#i-s-{{ icon }}"/></svg>{% elif icon == "paw" %}<svg viewBox="0 0 100 100" class="icon"><use href="#i-paw"/></svg>{% else %}<svg class="icon"><use href="#i-{{ icon }}"/></svg>{% endif %}
