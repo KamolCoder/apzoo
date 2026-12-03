@@ -151,21 +151,18 @@ curl -sI -H "Host: animalplanet.uz" http://127.0.0.1:8031/health/    # 204
 ```
 Контейнер при каждом старте выполняет `migrate` и `sync_site` (адрес сайта для canonical и sitemap берётся из `SITE_URL`).
 
-### 3. HTTPS-сертификат
-Конфиг nginx ссылается на сертификат, поэтому сначала выпускаем его (только получить, без правки конфигов):
-```bash
-sudo certbot certonly --nginx -d animalplanet.uz -d www.animalplanet.uz
-```
-Продление — таймер certbot, ничего настраивать не нужно.
-
-### 4. nginx
+### 3. nginx
 ```bash
 sudo cp deploy/nginx/animalplanet.conf /etc/nginx/conf.d/animalplanet.conf
 sudo nginx -t && sudo systemctl reload nginx     # reload не прерывает остальные сайты
 ```
 Файл подхватывается строкой `include /etc/nginx/conf.d/*.conf;` в `/etc/nginx/nginx.conf` (на Ubuntu/Debian она есть
-по умолчанию) — второй раз его не подключать. Конфиг финальный и правится руками: http → https и www → animalplanet.uz
-одним редиректом, HSTS, `/media/` отдаёт nginx напрямую из `/srv/animalplanet/media`.
+по умолчанию) — второй раз его не подключать. В репозитории только HTTP: www → animalplanet.uz, `/media/` отдаёт nginx
+напрямую из `/srv/animalplanet/media`, остальное проксируется в контейнер.
+
+### 4. HTTPS
+Сертификат и HTTPS настраиваются на сервере отдельно. Пока HTTPS нет, в `.env` нужен `SECURE_SSL_REDIRECT=False`,
+иначе Django отправит браузер на ещё не работающий https.
 
 ### 5. Проверка
 ```bash
