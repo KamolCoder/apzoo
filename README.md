@@ -151,20 +151,21 @@ curl -sI -H "Host: animalplanet.uz" http://127.0.0.1:8031/health/    # 204
 ```
 Контейнер при каждом старте выполняет `migrate` и `sync_site` (адрес сайта для canonical и sitemap берётся из `SITE_URL`).
 
-### 3. nginx
+### 3. HTTPS-сертификат
+Конфиг nginx ссылается на сертификат, поэтому сначала выпускаем его (только получить, без правки конфигов):
+```bash
+sudo certbot certonly --nginx -d animalplanet.uz -d www.animalplanet.uz
+```
+Продление — таймер certbot, ничего настраивать не нужно.
+
+### 4. nginx
 ```bash
 sudo cp deploy/nginx/animalplanet.conf /etc/nginx/conf.d/animalplanet.conf
-# в /etc/nginx/nginx.conf внутри http { } добавить одну строку:
-#     include /etc/nginx/conf.d/animalplanet.conf;
 sudo nginx -t && sudo systemctl reload nginx     # reload не прерывает остальные сайты
 ```
-
-### 4. HTTPS
-```bash
-sudo certbot --nginx -d animalplanet.uz -d www.animalplanet.uz --redirect
-sudo nginx -t && sudo systemctl reload nginx
-```
-certbot сам допишет 443, сертификат и редирект http → https; продление — его же таймер.
+Файл подхватывается строкой `include /etc/nginx/conf.d/*.conf;` в `/etc/nginx/nginx.conf` (на Ubuntu/Debian она есть
+по умолчанию) — второй раз его не подключать. Конфиг финальный и правится руками: http → https и www → animalplanet.uz
+одним редиректом, HSTS, `/media/` отдаёт nginx напрямую из `/srv/animalplanet/media`.
 
 ### 5. Проверка
 ```bash
