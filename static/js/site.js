@@ -1,4 +1,4 @@
-/* Animal Planet — full-screen menu, reveal on scroll, app links, promo code copy. No dependencies. */
+/* Animal Planet — full-screen menu, reveal on scroll, app links, promo code copy, brand filter. No dependencies. */
 (function () {
   "use strict";
 
@@ -46,6 +46,19 @@
       setTimeout(() => { btn.lastChild.textContent = label; }, 1800);
     } catch (e) { /* clipboard blocked: the code is visible anyway */ }
   }));
+
+  // home: brand grid filtered by animal (chips carry "a<page id>", brands list theirs in data-animals)
+  const chips = document.querySelector("[data-brand-filter]");
+  if (chips) {
+    const brands = chips.parentElement.querySelectorAll("[data-animals]");
+    chips.addEventListener("click", (e) => {
+      const chip = e.target.closest("[data-key]");
+      if (!chip) return;
+      chips.querySelectorAll("[data-key]").forEach((c) => c.setAttribute("aria-pressed", String(c === chip)));
+      const key = chip.dataset.key;
+      brands.forEach((b) => { b.hidden = !!key && !b.dataset.animals.split(" ").includes(key); });
+    });
+  }
 
   // footer giraffe: a fact per click, the promo code after N clicks (core/easter.py)
   const egg = document.querySelector("[data-egg]");

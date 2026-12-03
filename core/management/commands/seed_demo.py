@@ -6,7 +6,7 @@
     python manage.py seed_demo --photos    # any of the above + sample photos (seed_photos)
 
 Covers every page type, block and setting: home sections, about (leadership, gallery, stores map),
-23 stores (manager, photos), catalogue + brands, promos, news, charity, delivery (app + aggregators),
+23 stores (manager, photos), catalogue by animal + vet pharmacy + brands, promos, news, charity, delivery (app + aggregators),
 UDS bonuses, careers (vacancies, staff stories), partners, contacts, privacy; empty settings get demo
 values (app links, UDS link/code, short number 0000). Everything is placeholder text marked «демо» /
 «Имя Фамилия»: replace it in the CMS. Promos, news, vacancies, charity, delivery and UDS are RU + UZ only —
@@ -122,58 +122,55 @@ STAFF_STORIES = [
      ("Кассир", "Kassir")),
 ]
 
-# slug, icon, title, summary, subcategories (ru/uz/en), brands
+# catalogue by animal: slug, icon, title, summary, subcategories (ru/uz/en), brands; the last one is for every animal
 CATEGORIES = [
-    ("dogs", "dog", ("Для собак", "Itlar uchun", "Dogs"),
-     ("Корма, лакомства, амуниция и лежанки", "Yem, shirinliklar, anjom va toʻshaklar", "Food, treats, leads and beds"),
-     ("Сухие корма, Влажные корма, Лакомства, Ошейники и поводки, Лежанки, Одежда",
-      "Quruq yem, Hoʻl yem, Shirinliklar, Boʻyinbogʻ va tasmalar, Toʻshaklar, Kiyimlar",
-      "Dry food, Wet food, Treats, Collars and leads, Beds, Clothing"),
-     ["Royal Canin", "Purina Pro Plan", "Hill's", "Brit", "Acana", "Pedigree", "Trixie"]),
-    ("cats", "cat", ("Для кошек", "Mushuklar uchun", "Cats"),
+    ("cats", "cat", ("Кошки", "Mushuklar", "Cats"),
      ("Корма, наполнители, когтеточки и игрушки", "Yem, toʻldirgich, tirnoqcharx va oʻyinchoqlar",
       "Food, litter, scratchers and toys"),
-     ("Сухие корма, Влажные корма, Наполнители, Лотки, Когтеточки, Игрушки",
-      "Quruq yem, Hoʻl yem, Toʻldirgichlar, Tovoqlar, Tirnoqcharxlar, Oʻyinchoqlar",
-      "Dry food, Wet food, Litter, Litter boxes, Scratchers, Toys"),
-     ["Royal Canin", "Purina Pro Plan", "Hill's", "Brit", "Monge", "Whiskas"]),
-    ("birds", "bird", ("Для птиц", "Qushlar uchun", "Birds"),
+     ("Сухие корма, Влажные корма, Наполнители, Лакомства, Лотки, Когтеточки, Игрушки, Переноски",
+      "Quruq yem, Hoʻl yem, Toʻldirgichlar, Shirinliklar, Tovoqlar, Tirnoqcharxlar, Oʻyinchoqlar, Tashish qutilari",
+      "Dry food, Wet food, Litter, Treats, Litter boxes, Scratchers, Toys, Carriers"),
+     ["Royal Canin", "Purina Pro Plan", "Hill's", "Brit", "Monge", "Whiskas", "Trixie"]),
+    ("dogs", "dog", ("Собаки", "Itlar", "Dogs"),
+     ("Корма, лакомства, амуниция и лежанки", "Yem, shirinliklar, anjom va toʻshaklar", "Food, treats, leads and beds"),
+     ("Сухие корма, Влажные корма, Лакомства, Ошейники и поводки, Лежанки, Игрушки, Одежда, Груминг",
+      "Quruq yem, Hoʻl yem, Shirinliklar, Boʻyinbogʻ va tasmalar, Toʻshaklar, Oʻyinchoqlar, Kiyimlar, Gruming",
+      "Dry food, Wet food, Treats, Collars and leads, Beds, Toys, Clothing, Grooming"),
+     ["Royal Canin", "Purina Pro Plan", "Hill's", "Brit", "Acana", "Josera", "Pedigree", "Trixie"]),
+    ("birds", "bird", ("Птицы", "Qushlar", "Birds"),
      ("Зерновые смеси, клетки и аксессуары", "Don aralashmalari, kataklar va aksessuarlar", "Seed mixes, cages, accessories"),
-     ("Зерновые смеси, Лакомства, Клетки, Поилки и кормушки, Минералы",
-      "Don aralashmalari, Shirinliklar, Kataklar, Suv va yem idishlari, Minerallar",
-      "Seed mixes, Treats, Cages, Feeders, Minerals"),
+     ("Зерновые смеси, Лакомства, Клетки, Поилки и кормушки, Игрушки, Минералы",
+      "Don aralashmalari, Shirinliklar, Kataklar, Suv va yem idishlari, Oʻyinchoqlar, Minerallar",
+      "Seed mixes, Treats, Cages, Feeders, Toys, Minerals"),
      ["Vitakraft", "Trixie"]),
-    ("rodents", "rodent", ("Для грызунов", "Kemiruvchilar uchun", "Small pets"),
-     ("Корма, сено, клетки и наполнители", "Yem, pichan, kataklar va toʻldirgichlar", "Food, hay, cages and bedding"),
-     ("Корма, Сено, Клетки, Наполнители, Домики, Лакомства",
-      "Yem, Pichan, Kataklar, Toʻldirgichlar, Uychalar, Shirinliklar",
-      "Food, Hay, Cages, Bedding, Houses, Treats"),
-     ["Vitakraft", "Trixie"]),
-    ("aquatics", "fish", ("Аквариумистика", "Akvariumistika", "Aquatics"),
+    ("fish", "fish", ("Рыбы", "Baliqlar", "Fish"),
      ("Аквариумы, фильтры, корма для рыб", "Akvarium, filtr, baliq yemi", "Tanks, filters and fish food"),
-     ("Аквариумы, Фильтры и компрессоры, Корма для рыб, Грунт и декор, Химия для воды",
-      "Akvariumlar, Filtr va kompressorlar, Baliq yemi, Grunt va dekor, Suv uchun kimyo",
-      "Aquariums, Filters and pumps, Fish food, Gravel and decor, Water care"),
+     ("Корма для рыб, Аквариумы, Фильтры и компрессоры, Грунт и декор, Освещение, Химия для воды",
+      "Baliq yemi, Akvariumlar, Filtr va kompressorlar, Grunt va dekor, Yoritish, Suv uchun kimyo",
+      "Fish food, Aquariums, Filters and pumps, Gravel and decor, Lighting, Water care"),
      ["Tetra"]),
-    ("vet", "vet", ("Ветеринарные товары", "Veterinariya mahsulotlari", "Vet products"),
-     ("Средства от блох и клещей, витамины", "Burga va kanaga qarshi vositalar, vitaminlar", "Flea and tick, vitamins"),
-     ("От блох и клещей, Витамины, Глистогонные, Уход за глазами и ушами",
-      "Burga va kanaga qarshi, Vitaminlar, Gijjaga qarshi, Koʻz va quloq parvarishi",
-      "Flea and tick, Vitamins, Dewormers, Eye and ear care"),
+    ("rodents", "rodent", ("Грызуны", "Kemiruvchilar", "Small pets"),
+     ("Корма, сено, клетки и наполнители", "Yem, pichan, kataklar va toʻldirgichlar", "Food, hay, cages and bedding"),
+     ("Корма, Сено, Наполнители, Клетки, Домики, Лакомства",
+      "Yem, Pichan, Toʻldirgichlar, Kataklar, Uychalar, Shirinliklar",
+      "Food, Hay, Bedding, Cages, Houses, Treats"),
+     ["Vitakraft", "Trixie"]),
+    ("reptiles", "reptile", ("Рептилии", "Sudralib yuruvchilar", "Reptiles"),
+     ("Террариумы, корма, обогрев и освещение", "Terrariumlar, yem, isitish va yoritish", "Terrariums, food, heating and lighting"),
+     ("Корма, Террариумы, Обогрев, УФ-лампы, Грунт и декор, Витамины",
+      "Yem, Terrariumlar, Isitish, UB-lampalar, Grunt va dekor, Vitaminlar",
+      "Food, Terrariums, Heating, UV lamps, Substrate and decor, Vitamins"),
+     ["Tetra", "Trixie"]),
+    ("vet", "vet", ("Ветаптека", "Vetapteka", "Vet pharmacy"),
+     ("Средства от блох и клещей, витамины, уход — для всех питомцев",
+      "Burga va kanaga qarshi vositalar, vitaminlar, parvarish — barcha uy hayvonlari uchun",
+      "Flea and tick, vitamins and care for every pet"),
+     ("От блох и клещей, Витамины, Глистогонные, Уход за глазами и ушами, Шампуни",
+      "Burga va kanaga qarshi, Vitaminlar, Gijjaga qarshi, Koʻz va quloq parvarishi, Shampunlar",
+      "Flea and tick, Vitamins, Dewormers, Eye and ear care, Shampoos"),
      ["Hill's", "Royal Canin"]),
-    ("accessories", "bowl", ("Аксессуары", "Aksessuarlar", "Accessories"),
-     ("Миски, переноски, лежанки, амуниция", "Idishlar, tashish qutilari, toʻshaklar", "Bowls, carriers, beds"),
-     ("Миски, Переноски, Лежанки, Груминг, Пелёнки, Шампуни",
-      "Idishlar, Tashish qutilari, Toʻshaklar, Gruming, Tagliklar, Shampunlar",
-      "Bowls, Carriers, Beds, Grooming, Pads, Shampoos"),
-     ["Trixie"]),
-    ("toys", "toy", ("Игрушки", "Oʻyinchoqlar", "Toys"),
-     ("Для игр, тренировок и жевания", "Oʻyin, mashq va kemirish uchun", "For play, training and chewing"),
-     ("Мячи, Канаты, Дразнилки, Интерактивные игрушки, Жевательные игрушки",
-      "Toʻplar, Arqonlar, Qiziqtirgichlar, Interaktiv oʻyinchoqlar, Kemiriladigan oʻyinchoqlar",
-      "Balls, Ropes, Teasers, Interactive toys, Chew toys"),
-     ["Trixie"]),
 ]
+FOR_ALL = {"vet"}
 
 
 class Command(BaseCommand):
@@ -319,15 +316,15 @@ class Command(BaseCommand):
         home = HomePage(title="Animal Planet", slug="home", locale=self.loc["ru"],
                         seo_title="Animal Planet — сеть зоомагазинов в Ташкенте",
                         search_description="Animal Planet — сеть зоомагазинов в Ташкенте: корма, наполнители, "
-                                           "аксессуары и ветаптека для собак, кошек, птиц, грызунов и рыб.")
+                                           "аксессуары и ветаптека для кошек, собак, птиц, рыб, грызунов и рептилий.")
         root.add_child(instance=home)
         self.publish(home)
         self.translate(home, "uz", seo_title="Animal Planet — Toshkentdagi zoodoʻkonlar tarmogʻi",
                        search_description="Animal Planet — Toshkentdagi zoodoʻkonlar tarmogʻi: itlar, mushuklar, "
-                                          "qushlar, kemiruvchilar va baliqlar uchun yem, aksessuarlar va vetapteka.")
+                                          "qushlar, baliqlar, kemiruvchilar va sudralib yuruvchilar uchun yem, aksessuarlar va vetapteka.")
         self.translate(home, "en", seo_title="Animal Planet — pet store chain in Tashkent, Uzbekistan",
                        search_description="Animal Planet is a pet store chain in Tashkent, Uzbekistan: food, litter, "
-                                          "accessories and veterinary products for dogs, cats, birds, rodents and fish.")
+                                          "accessories and veterinary products for cats, dogs, birds, fish, small pets and reptiles.")
         return home
 
     def build_about(self, home):
@@ -582,18 +579,18 @@ class Command(BaseCommand):
     def build_catalog(self, home):
         index = self.tri(home, CategoryIndexPage, slug="catalog", show_in_menus=(True,) * 3,
                          title=("Каталог", "Katalog", "Catalogue"),
-                         intro=("Основные направления ассортимента Animal Planet. Сайт информационный — купить товар можно "
-                                "в любом из наших магазинов.",
-                                "Animal Planet assortimentining asosiy yoʻnalishlari. Sayt maʼlumot uchun — mahsulotni "
-                                "istalgan doʻkonimizdan xarid qilishingiz mumkin.",
-                                "The main product categories at Animal Planet stores."),
+                         intro=("Выберите питомца — покажем, что для него есть в магазинах Animal Planet. Сайт "
+                                "информационный: купить товар можно в любом из наших магазинов.",
+                                "Uy hayvoningizni tanlang — Animal Planet doʻkonlarida u uchun nimalar borligini koʻrsatamiz. "
+                                "Sayt maʼlumot uchun: mahsulotni istalgan doʻkonimizdan xarid qilishingiz mumkin.",
+                                "Choose your pet to see what Animal Planet stores have for it."),
                          note=("", "", ""))
         brands = {}
         for k, name in enumerate(BRANDS):
             brands[name] = Brand.objects.get_or_create(name=name, defaults={"sort_order": k * 10})[0]
         for k, (slug, icon, titles, summaries, subs, brand_names) in enumerate(CATEGORIES, start=1):
             page = self.tri(index, CategoryPage, slug=slug, icon=(icon,) * 3, title=titles, summary=summaries,
-                            subcategories=subs)
+                            subcategories=subs, for_all=(slug in FOR_ALL,) * 3)
             for p in [page, *page.get_translations()]:
                 p = p.specific
                 p.brands.set([brands[b] for b in brand_names if b in brands])
@@ -724,7 +721,6 @@ class Command(BaseCommand):
             "hero_text": ("Корма, наполнители, аксессуары и ветаптека в каждом районе Ташкента.",
                           "Toshkentning har bir tumanida yem, toʻldirgich, aksessuarlar va vetapteka.",
                           "Pet food, litter, accessories and vet care in every district of Tashkent."),
-            "hero_button_text": ("Акции недели", "Hafta aksiyalari", "Become a partner"),
         }
 
         def body(i, code):
@@ -744,22 +740,14 @@ class Command(BaseCommand):
 
         n = len(STORES)
         intro = {
-            "intro_title": ("Крупная сеть зоомагазинов Ташкента", "Toshkentdagi yirik zoodoʻkonlar tarmogʻi",
-                            "A leading pet retail chain in Tashkent"),
-            "intro_text": ("Animal Planet объединяет магазины у дома, проверенных поставщиков и людей, которые любят "
+            "why_title": ("Крупная сеть зоомагазинов Ташкента", "Toshkentdagi yirik zoodoʻkonlar tarmogʻi",
+                          "A leading pet retail chain in Tashkent"),
+            "why_text": ("Animal Planet объединяет магазины у дома, проверенных поставщиков и людей, которые любят "
                            "животных. Единые стандарты качества и сервиса — в каждом филиале.",
                            "Animal Planet uy yonidagi doʻkonlar, ishonchli yetkazib beruvchilar va hayvonlarni sevuvchi "
                            "insonlarni birlashtiradi. Har bir filialda yagona sifat va xizmat standartlari.",
                            "Animal Planet brings together neighbourhood stores, trusted suppliers and people who love "
                            "animals, with one standard of quality and service in every branch."),
-            "about_title": ("Animal Planet — зоомагазин в вашем районе", "Animal Planet — mahallangizdagi zoodoʻkon",
-                            "Animal Planet — the pet store next door"),
-            "about_text": (rt("Мы открываем магазины у дома и держим одинаковые стандарты во всей сети: проверенный "
-                              "ассортимент, контроль сроков годности и внимательные консультанты."),
-                           rt("Doʻkonlarni uy yonida ochamiz va butun tarmoqda yagona standartlarni saqlaymiz: "
-                              "ishonchli assortiment, yaroqlilik muddati nazorati va eʼtiborli maslahatchilar."),
-                           rt("We open neighbourhood stores and keep one standard across the chain: a curated range, "
-                              "strict shelf-life control and helpful staff.")),
         }
         stats = [("{stores}", ("магазинов в Ташкенте", "ta doʻkon Toshkentda", "stores in Tashkent")),
                  (str(len(DISTRICTS)), ("районов города", "ta shahar tumani", "city districts")),
@@ -786,7 +774,6 @@ class Command(BaseCommand):
             page = home.get_translation(self.loc[code]).specific
             for field, values in hero.items():
                 setattr(page, field, values[i])
-            page.hero_button_page = (partners if code == "en" else promos).get_translation(self.loc[code])
             page.body = body(i, code)
             for field, values in intro.items():
                 setattr(page, field, values[i])

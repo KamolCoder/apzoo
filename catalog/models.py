@@ -1,4 +1,5 @@
-"""Informational catalogue: product categories and brands (no prices, no cart).
+"""Informational catalogue by animal: cats, dogs, birds, fish, small pets, reptiles + vet pharmacy, and brands
+(no prices, no cart). Each CategoryPage is an animal (or a section for every animal, `for_all`).
 
 Integration point for 1C: `code_1c` on Brand and CategoryPage holds the 1C group/brand code, so a
 future sync command (OData) can attach products, prices and stock to these records without
@@ -38,8 +39,11 @@ class Brand(index.Indexed, models.Model):
         return self.name
 
 
-ICONS = [("dog", "Собака"), ("cat", "Кошка"), ("bird", "Птица"), ("rodent", "Грызун"), ("fish", "Рыбка"),
-         ("vet", "Ветаптека"), ("toy", "Игрушка"), ("bowl", "Миска / аксессуары"), ("paw", "Лапка")]
+ICONS = [("cat", "Кошка"), ("dog", "Собака"), ("bird", "Птица"), ("fish", "Рыбка"), ("rodent", "Грызун"),
+         ("reptile", "Рептилия"), ("vet", "Ветаптека"), ("toy", "Игрушка"), ("bowl", "Миска / аксессуары"),
+         ("paw", "Лапка")]
+# icons that also have a big filled silhouette (templates/includes/icons.html, `i-s-<icon>`)
+SILHOUETTES = {"cat", "dog", "bird", "fish", "rodent", "reptile", "vet"}
 
 
 class CategoryIndexPage(Page):
@@ -54,10 +58,15 @@ class CategoryIndexPage(Page):
     template = "catalog/category_index_page.html"
 
     class Meta:
-        verbose_name = "Каталог (категории)"
+        verbose_name = "Каталог (по животным)"
 
     def categories(self):
         return CategoryPage.objects.child_of(self).live().specific()
+
+    def split(self) -> tuple[list, list]:
+        """(animals, sections for every animal such as the vet pharmacy), in the page tree order."""
+        cats = list(self.categories())
+        return [c for c in cats if not c.for_all], [c for c in cats if c.for_all]
 
     def get_context(self, request, *args, **kwargs):
         ctx = super().get_context(request, *args, **kwargs)
@@ -67,6 +76,8 @@ class CategoryIndexPage(Page):
 
 class CategoryPage(Page):
     icon = models.CharField("Иконка", max_length=20, choices=ICONS, default="paw")
+    for_all = models.BooleanField("Для всех животных", default=False,
+                                  help_text="Раздел не про одно животное (напр. ветаптека): на главной — отдельной полосой")
     image = models.ForeignKey("wagtailimages.Image", null=True, blank=True, on_delete=models.SET_NULL,
                               related_name="+", verbose_name="Фото")
     summary = models.CharField("Кратко", max_length=255, blank=True, help_text="Что входит: корма, лакомства…")
@@ -78,7 +89,7 @@ class CategoryPage(Page):
 
     search_fields = Page.search_fields + [index.SearchField("summary"), index.SearchField("subcategories")]
     content_panels = Page.content_panels + [
-        FieldPanel("icon"), FieldPanel("image"), FieldPanel("summary"), FieldPanel("subcategories"),
+        FieldPanel("icon"), FieldPanel("for_all"), FieldPanel("image"), FieldPanel("summary"), FieldPanel("subcategories"),
         FieldPanel("brands", widget=forms.CheckboxSelectMultiple), FieldPanel("body"),
         MultiFieldPanel([FieldPanel("code_1c")], "Интеграция", classname="collapsed"),
     ]
@@ -87,8 +98,12 @@ class CategoryPage(Page):
     template = "catalog/category_page.html"
 
     class Meta:
-        verbose_name = "Категория"
-        verbose_name_plural = "Категории"
+        verbose_name = "Раздел каталога (животное)"
+        verbose_name_plural = "Разделы каталога"
+
+    @property
+    def has_silhouette(self) -> bool:
+        return self.icon in SILHOUETTES
 
     @property
     def subcategory_list(self) -> list[str]:

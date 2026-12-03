@@ -1,4 +1,5 @@
 from django.core.paginator import Paginator
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils import timezone
 from wagtail.admin.panels import FieldPanel, FieldRowPanel, MultiFieldPanel
@@ -60,50 +61,49 @@ class FormPageMixin:
 # ── home ─────────────────────────────────────────────────────────────────────
 
 class HomePage(Page):
-    """Sections in a fixed order (see the template); each automatic section can be switched off."""
+    """Sections in a fixed order (see the template); each automatic section can be switched off.
+
+    hero → ticker → «who are we shopping for» (animals + vet pharmacy) → stores → «now at Animal Planet»
+    (promos + news in one feed) → app & bonuses → why Animal Planet → charity → brands → extra blocks.
+    """
 
     hero_title = models.CharField("Заголовок", max_length=120, blank=True,
                                   help_text="Крупно, 3–7 слов. Пусто — название страницы")
     hero_text = models.TextField("Текст", blank=True)
     hero_photos = StreamField([("photo", ImageChooserBlock(label="Фото"))], blank=True, max_num=3,
                               verbose_name="Фото (до 3, коллаж)", use_json_field=True,
-                              help_text="Первое — крупное. Лучше вертикальные фото животных")
-    hero_button_text = models.CharField("Текст кнопки", max_length=40, blank=True)
-    hero_button_page = models.ForeignKey("wagtailcore.Page", null=True, blank=True, on_delete=models.SET_NULL,
-                                         related_name="+", verbose_name="Страница кнопки",
-                                         help_text="Вторая кнопка — «Найти магазин» — есть всегда")
-    intro_title = models.CharField("Заголовок", max_length=160, blank=True,
-                                   help_text="Коротко о бренде, напр. «Крупнейшая сеть зоомагазинов Ташкента»")
-    intro_text = models.TextField("Текст", blank=True)
+                              help_text="Необязательно. Без фото на первом экране — жираф-маскот")
+    animals_title = models.CharField("Заголовок", max_length=120, blank=True,
+                                     help_text="Пусто — «Для кого покупаем?»")
+    show_animals = models.BooleanField("Показывать «Для кого покупаем?»", default=True)
+    show_feed = models.BooleanField("Показывать акции и новости", default=True)
+    feed_count = models.PositiveSmallIntegerField("Сколько карточек в ленте", default=5,
+                                                  validators=[MinValueValidator(2), MaxValueValidator(9)],
+                                                  help_text="Вместе с главной акцией, 2–9")
+    why_title = models.CharField("Заголовок", max_length=160, blank=True,
+                                 help_text="Пусто — «Почему Animal Planet»")
+    why_text = models.TextField("Текст", blank=True)
     stats = StreamField([("stat", StatItem())], blank=True, verbose_name="Цифры", use_json_field=True,
                         help_text="Число магазинов подставляется само, если написать в поле «Число» {stores}")
-    show_categories = models.BooleanField("Показывать категории", default=True)
-    show_promos = models.BooleanField("Показывать акции", default=True)
-    about_title = models.CharField("Заголовок", max_length=160, blank=True)
-    about_text = RichTextField("Текст", blank=True, features=["bold", "italic", "link"])
-    about_image = models.ForeignKey("wagtailimages.Image", null=True, blank=True, on_delete=models.SET_NULL,
-                                    related_name="+", verbose_name="Фото")
-    about_page = models.ForeignKey("wagtailcore.Page", null=True, blank=True, on_delete=models.SET_NULL,
-                                   related_name="+", verbose_name="Ссылка «Подробнее»")
     advantages = StreamField([("item", AdvantageBlock())], blank=True, verbose_name="Преимущества",
                              use_json_field=True)
+    about_page = models.ForeignKey("wagtailcore.Page", null=True, blank=True, on_delete=models.SET_NULL,
+                                   related_name="+", verbose_name="Ссылка «О компании»")
     show_store_finder = models.BooleanField("Показывать карту магазинов", default=True)
-    show_services = models.BooleanField("Показывать «Доставка и бонусы»", default=True)
-    show_news = models.BooleanField("Показывать новости", default=True)
+    show_services = models.BooleanField("Показывать «Приложение и бонусы»", default=True)
     show_charity = models.BooleanField("Показывать благотворительность", default=True)
     show_brands = models.BooleanField("Показывать бренды", default=True)
     body = StreamField(body_blocks(), blank=True, verbose_name="Дополнительные блоки (внизу)", use_json_field=True)
 
     content_panels = Page.content_panels + [
-        MultiFieldPanel([FieldPanel("hero_title"), FieldPanel("hero_text"), FieldPanel("hero_photos"),
-                         FieldRowPanel([FieldPanel("hero_button_text"), FieldPanel("hero_button_page")])],
+        MultiFieldPanel([FieldPanel("hero_title"), FieldPanel("hero_text"), FieldPanel("hero_photos")],
                         "Первый экран"),
-        MultiFieldPanel([FieldPanel("intro_title"), FieldPanel("intro_text"), FieldPanel("stats")],
-                        "О бренде коротко"),
-        MultiFieldPanel([FieldPanel("about_title"), FieldPanel("about_text"), FieldPanel("about_image"),
-                         FieldPanel("about_page"), FieldPanel("advantages")], "О компании и преимущества"),
-        MultiFieldPanel([FieldPanel("show_categories"), FieldPanel("show_promos"), FieldPanel("show_store_finder"),
-                         FieldPanel("show_services"), FieldPanel("show_news"), FieldPanel("show_charity"), FieldPanel("show_brands")],
+        MultiFieldPanel([FieldPanel("animals_title")], "Для кого покупаем (разделы каталога)"),
+        MultiFieldPanel([FieldPanel("feed_count")], "Сейчас в Animal Planet (акции + новости)"),
+        MultiFieldPanel([FieldPanel("why_title"), FieldPanel("why_text"), FieldPanel("stats"),
+                         FieldPanel("advantages"), FieldPanel("about_page")], "Почему Animal Planet"),
+        MultiFieldPanel([FieldPanel("show_animals"), FieldPanel("show_store_finder"), FieldPanel("show_feed"),
+                         FieldPanel("show_services"), FieldPanel("show_charity"), FieldPanel("show_brands")],
                         "Автоматические блоки"),
         FieldPanel("body"),
     ]
@@ -114,15 +114,26 @@ class HomePage(Page):
     class Meta:
         verbose_name = "Главная"
 
+    def feed(self) -> tuple:
+        """(lead promo or None, the rest): running promos and news in one list, newest first."""
+        today = timezone.localdate()
+        promos = list(PromoPage.objects.live().filter(locale=self.locale, date_from__lte=today, date_to__gte=today)
+                      .order_by("-date_from", "date_to")[:self.feed_count])
+        news = list(NewsPage.objects.live().filter(locale=self.locale).order_by("-date")[:self.feed_count])
+        lead = promos.pop(0) if promos else None
+        items = [{"kind": "promo", "page": p, "date": p.date_from} for p in promos]
+        items += [{"kind": "news", "page": n, "date": n.date} for n in news]
+        items.sort(key=lambda i: i["date"], reverse=True)
+        if lead is None and items:
+            lead = items.pop(0)["page"]
+        return lead, items[:self.feed_count - 1]
+
     def get_context(self, request, *args, **kwargs):
-        from catalog.models import Brand, CategoryIndexPage
+        from catalog.models import Brand, CategoryIndexPage, CategoryPage
         from stores.models import StoreIndexPage
         ctx = super().get_context(request, *args, **kwargs)
-        today = timezone.localdate()
-        ctx["promos"] = (PromoPage.objects.live().filter(locale=self.locale, date_from__lte=today,
-                                                         date_to__gte=today).order_by("date_to")[:4])
+        ctx["feed_lead"], ctx["feed"] = self.feed()
         ctx["promo_index"] = PromoIndexPage.objects.live().filter(locale=self.locale).first()
-        ctx["news"] = NewsPage.objects.live().filter(locale=self.locale).order_by("-date")[:3]
         ctx["news_index"] = NewsIndexPage.objects.live().filter(locale=self.locale).first()
         store_index = StoreIndexPage.objects.live().filter(locale=self.locale).first()
         stores = list(store_index.stores()) if store_index else []
@@ -134,12 +145,24 @@ class HomePage(Page):
         ctx["stats_list"] = [{"value": b.value["value"].replace("{stores}", str(len(stores))),
                               "label": b.value["label"]} for b in self.stats]
         category_index = CategoryIndexPage.objects.live().filter(locale=self.locale).first()
+        animals, common = category_index.split() if category_index else ([], [])
         ctx["category_index"] = category_index
-        ctx["categories"] = category_index.categories() if category_index else []
+        ctx["animals"], ctx["common"] = animals, common
         charity = CharityIndexPage.objects.live().filter(locale=self.locale).first()
         ctx["charity_index"] = charity
         ctx["charity_items"] = charity.items()[:3] if charity else []
-        ctx["brands"] = Brand.objects.filter(is_featured=True).select_related("logo")[:18]
+        brands = list(Brand.objects.filter(is_featured=True).select_related("logo")[:18])
+        # brand → animals of this language, for the chip filter above the grid
+        links = CategoryPage.brands.through.objects.filter(categorypage__in=[a.pk for a in animals],
+                                                           brand__in=brands).values_list("brand_id", "categorypage_id")
+        by_brand: dict[int, list[int]] = {}
+        for brand_id, page_id in links:
+            by_brand.setdefault(brand_id, []).append(page_id)
+        for b in brands:
+            b.animal_keys = " ".join(f"a{pk}" for pk in by_brand.get(b.pk, []))
+        used = {pk for pks in by_brand.values() for pk in pks}
+        ctx["brands"] = brands
+        ctx["brand_animals"] = [a for a in animals if a.pk in used]
         ctx["delivery_page"] = DeliveryPage.objects.live().filter(locale=self.locale).first()
         ctx["loyalty_page"] = LoyaltyPage.objects.live().filter(locale=self.locale).first()
         return ctx

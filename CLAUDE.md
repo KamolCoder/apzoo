@@ -21,16 +21,21 @@ self-hosted Unbounded + Golos Text fonts and Leaflet (no CDNs).
   UI strings `ui.py` (`{% t "key" %}`; no gettext), template tags `site_tags.py`, `seed_demo` (covers every page type,
   block and setting; `--missing` adds absent sections to a live site, `--photos` runs seed_photos), `import_stores`,
   `seed_photos` (sample Unsplash photos in the «Демо-фото (Unsplash)» collection; `--remove` deletes them).
-- `pages/` — Home (fixed section order: hero (headline with orange last word `|accent_last`, up to 3 photos as a collage,
-  button + «find store», store count badge, 4 quick links) → orange ticker of catalogue sections → deals of the week →
-  intro+numbers → categories as numbered rows → about+advantages → stores (count + search + map) → delivery/UDS duo →
-  news (lead + list) → charity → brands grid → extra blocks); Standard, Contact, Promo index/page, News index/page (rubric `kind`,
+- `pages/` — Home (fixed section order: hero (headline with orange last word `|accent_last`, mascot giraffe-wave.svg
+  or up to 3 photos as a collage with the mascot in front, «choose a pet» → `#animals` + «find store», store count badge) →
+  orange ticker (animals + their first product groups) → «Для кого покупаем?» (animal tiles with silhouettes, 3×2, +
+  a black band per `for_all` section such as the vet pharmacy) → stores (count + search + map) → «Сейчас в Animal Planet»
+  (`HomePage.feed()`: lead = newest running promo, then promos + news by date, `feed_count` cards) → «Приложение и бонусы»
+  (delivery · UDS · app QR in one band) → «Почему Animal Planet» (`why_title/why_text` + numbers + advantages + about link) →
+  charity → brands grid with a chip filter by animal (`site.js`) → extra blocks); Standard, Contact, Promo index/page, News index/page (rubric `kind`,
   `?kind=` filter, NewsArticle JSON-LD), Careers/Vacancy, Partners, CharityIndex/CharityPage («Помогаем животным»: project /
   event / animal story, RU+UZ), DeliveryPage (own app + aggregators StreamField) and LoyaltyPage (UDS), RU+UZ.
   App Store / Google Play / UDS link + code / short call-centre number live in SiteSettings; `{% qr url %}` (segno)
   renders inline SVG QR codes.
-- `catalog/` — informational catalogue: CategoryIndexPage/CategoryPage (icon, subcategories, brands) and the `Brand`
-  snippet. No products/prices; `code_1c` fields are the hook for a future 1C OData sync.
+- `catalog/` — informational catalogue by animal: CategoryIndexPage/CategoryPage = cats, dogs, birds, fish, small pets,
+  reptiles + vet pharmacy (`for_all`); icon, subcategories (product groups), brands; the `Brand` snippet. Big filled
+  silhouettes `#i-s-<icon>` in `includes/icons.html` (`catalog.models.SILHOUETTES`; `cat_icon.html` with `big=1`) are
+  the home tiles and the photo placeholder in the catalogue. No products/prices; `code_1c` fields are the hook for a future 1C OData sync.
   `FormPageMixin`: POST → `leads.handling.handle_lead_form` (honeypot, 10/hour per IP, notify) → `?sent=1`.
 - `stores/` — StoreIndexPage (list + map, city/district filters, JSON in page) and StorePage (city, manager name +
   photo, photo gallery `StorePhoto`, JSON-LD PetStore, nearby stores); overview maps (`data-overview-map`) are lazy-initialised in `stores.js`;

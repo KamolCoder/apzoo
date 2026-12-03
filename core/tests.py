@@ -275,23 +275,27 @@ class SectionTests(TestCase):
 
     def test_home_shows_every_section_in_order(self):
         html = self.client.get("/ru/").content.decode()
-        markers = ["/ru/promos/promo-", "Крупная сеть зоомагазинов", "/ru/catalog/dogs/", "Проверенный ассортимент",
-                   "data-overview-map", "/ru/news/news-", "home-charity", "Royal Canin"]
+        markers = ['id="animals"', "/ru/catalog/cats/", "/ru/catalog/vet/", "data-overview-map", "/ru/promos/promo-",
+                   'class="appband', "Крупная сеть зоомагазинов", "Проверенный ассортимент", "home-charity",
+                   "data-brand-filter", "Royal Canin"]
         positions = [html.index(m) for m in markers]
         self.assertEqual(positions, sorted(positions))
         self.assertIn(">23<", html)  # {stores} placeholder in stats replaced by the store count
 
     def test_home_sections_can_be_switched_off(self):
         home = HomePage.objects.get(locale__language_code="ru")
-        home.show_categories = home.show_charity = home.show_brands = False
+        home.show_animals = home.show_charity = home.show_brands = home.show_feed = False
         home.save_revision().publish()
         html = self.client.get("/ru/").content.decode()
-        self.assertNotIn("/ru/catalog/dogs/", html)
+        self.assertNotIn('id="animals"', html)
+        self.assertNotIn('href="#animals"', html)              # no «choose a pet» button without the section
         self.assertNotIn("home-charity", html)
+        self.assertNotIn('class="feed', html)
 
     def test_catalogue(self):
         resp = self.client.get("/ru/catalog/")
-        self.assertEqual(len(resp.context["categories"]), 8)
+        self.assertEqual([c.slug for c in resp.context["categories"]],
+                         ["cats", "dogs", "birds", "fish", "rodents", "reptiles", "vet"])
         resp = self.client.get("/ru/catalog/dogs/")
         self.assertContains(resp, "Сухие корма")
         self.assertContains(resp, "Royal Canin")
@@ -406,12 +410,13 @@ class DeliveryLoyaltyTests(TestCase):
         self.assertIn('data-copy="ANIMALPLANET"', html)
         self.assertIn("https://ap.uds.app/c/join?ref=x", html)
         home = self.client.get("/ru/").content.decode()
-        self.assertIn("duo-card-line", home)
+        self.assertIn('class="appband', home)
+        self.assertIn('class="segno"', home)                       # app QR in the «app & bonuses» band
         self.assertIn('href="tel:1234"', home)
 
     def test_english_has_no_delivery_section(self):
         html = self.client.get("/en/").content.decode()
-        self.assertNotIn("duo-card", html)
+        self.assertNotIn("appband", html)
         self.assertEqual(self.client.get("/en/delivery/").status_code, 404)
 
     def test_organization_contact_point(self):
@@ -472,17 +477,41 @@ class HomeHeroRenderTests(TestCase):
     def setUpTestData(cls):
         call_command("seed_demo", verbosity=0)
 
-    def test_hero_quick_links_ticker_and_deals(self):
+    def test_hero_ticker_animals_and_feed(self):
         html = self.client.get("/ru/").content.decode()
         self.assertIn('<span class="acc">домом</span>', html)   # orange last word of the headline
-        self.assertIn('href="/ru/promos/"', html)                # hero button page
+        self.assertIn('href="#animals"', html)                   # «choose a pet» button
+        self.assertIn("mascot/giraffe-wave.svg", html)           # mascot instead of photos
         self.assertIn('class="hero-badge"', html)               # store count badge
-        self.assertIn('class="wrap quick"', html)
+        self.assertNotIn('class="wrap quick"', html)             # quick links are gone
         self.assertIn('class="ticker"', html)
-        self.assertIn('class="deal"', html)
+        self.assertIn("<b>Рептилии</b>", html)                  # ticker: animals ...
+        self.assertIn("<i>Наполнители</i>", html)               # ... and what is on the shelves for them
+        # 6 animals as tiles, the vet pharmacy as a band for every animal
+        self.assertEqual(html.count('class="pet"'), 6)
+        self.assertEqual(html.count('class="pet-band reveal"'), 1)
+        self.assertIn("#i-s-reptile", html)
+        # feed: one lead promo + promos and news mixed, 5 cards in all
+        self.assertEqual(html.count('class="fi fi-lead"'), 1)
+        self.assertEqual(html.count('class="fi"'), 4)
+        self.assertIn("fi-tag fi-tag-or", html)
+        self.assertIn('class="fi-tag">', html)                 # news card (rubric label, no orange fill)
         self.assertIn("148 000 сум", html)
         en = self.client.get("/en/").content.decode()
-        self.assertIn('href="/en/partners/"', en)                # EN hero leads to partners
+        self.assertNotIn('class="feed', en)                      # no promos or news in English
+
+    def test_feed_size_and_brand_filter(self):
+        from pages.models import HomePage
+        home = HomePage.objects.get(locale__language_code="ru")
+        home.feed_count = 3
+        home.save_revision().publish()
+        resp = self.client.get("/ru/")
+        self.assertEqual(len(resp.context["feed"]), 2)
+        cats = resp.context["animals"][0]
+        self.assertIn(cats, resp.context["brand_animals"])
+        whiskas = next(b for b in resp.context["brands"] if b.name == "Whiskas")
+        self.assertEqual(whiskas.animal_keys, f"a{cats.pk}")     # Whiskas is linked to cats only
+        self.assertContains(resp, f'data-key="a{cats.pk}"')
 
 
 @override_settings(SECURE_SSL_REDIRECT=False)

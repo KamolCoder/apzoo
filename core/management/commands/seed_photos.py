@@ -37,10 +37,9 @@ PHOTOS = {
     "cat_cats": ("1596854407944-bf87f6fdd49e", "рыжий кот"),
     "cat_birds": ("1552728089-57bdde30beb3", "попугай"),
     "cat_rodents": ("1425082661705-1834bfd09dca", "хомяк"),
-    "cat_aquatics": ("1522069169874-c58ec4b76be5", "золотая рыбка"),
+    "cat_fish": ("1522069169874-c58ec4b76be5", "золотая рыбка"),
+    "cat_reptiles": ("1504450874802-0ba2bcd9b5ae", "игуана"),
     "cat_vet": ("1628009368231-7bb7cfcb0def", "осмотр кошки"),
-    "cat_accessories": ("1581888227599-779811939961", "собака на лежанке"),
-    "cat_toys": ("1591946614720-90a587da4a36", "собака с игрушкой"),
     "promo_1": ("1574158622682-e40e69881006", "кот"),
     "promo_2": ("1592194996308-7b43878e84a6", "котёнок"),
     "promo_3": ("1589924691995-400dc9ecc119", "миска с кормом"),
@@ -153,7 +152,7 @@ class Command(BaseCommand):
             ("pages.PartnersPage", {}, "image", "partners"),
         ]
         simple += [("catalog.CategoryPage", {"slug": s}, "image", f"cat_{s}")
-                   for s in ("dogs", "cats", "birds", "rodents", "aquatics", "vet", "accessories", "toys")]
+                   for s in ("cats", "dogs", "birds", "fish", "rodents", "reptiles", "vet")]
         simple += [("pages.PromoPage", {"slug": f"promo-{k}"}, "image", f"promo_{k}") for k in range(1, 7)]
         simple += [("pages.NewsPage", {"slug": f"news-{k}"}, "image", f"news_{k}") for k in range(1, 5)]
         simple += [("pages.CharityPage", {"slug": f"gap-{k}"}, "image", f"gap_{k}") for k in range(1, 5)]
@@ -180,14 +179,13 @@ class Command(BaseCommand):
                 self.publish(page)
                 changed += 1
 
-        # home: hero collage, about photo
+        # home: hero collage
         from pages.models import HomePage
         for home in HomePage.objects.all():
             touched = False
             if not home.hero_photos or self.force:
                 home.hero_photos = [{"type": "photo", "value": img[k].pk} for k in ("hero_uds", "hero_cat", "hero_promo")]
                 touched = True
-            touched |= self.set_field(home, "about_image", "about")
             if touched:
                 self.publish(home)
                 changed += 1
