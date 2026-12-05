@@ -155,8 +155,9 @@ p { margin: 0; }
 .egg-hero .egg-bubble { pointer-events: auto; }
 .egg-hero .mascot { height: 100%; }
 .egg-hero button.egg-btn .mascot * { pointer-events: visiblePainted; cursor: pointer; }
-.egg-hero .egg-bubble { right: 58%; top: 6%; bottom: auto; z-index: 3; }
-.egg-hero .egg-bubble::after { top: 28px; bottom: auto; }
+/* bubble under the head, left of the neck, arrow up to the mouth: never covers the face */
+.egg-hero .egg-bubble { right: 70%; top: 37%; bottom: auto; z-index: 3; }
+.egg-hero .egg-bubble::after { top: -10px; right: 22px; bottom: auto; border: 10px solid transparent; border-bottom-color: var(--w); border-top: 0; }
 .egg-hint { position: absolute; right: 64%; top: 14%; z-index: 3; padding: 8px 14px; background: var(--or); color: var(--bk); font-family: var(--display); font-size: 14px; font-weight: 600; white-space: nowrap; pointer-events: none; animation: egg-hint 1.6s ease-in-out infinite; }
 .egg-hint::after { content: ""; position: absolute; right: -8px; top: 50%; margin-top: -8px; border: 8px solid transparent; border-left-color: var(--or); border-right: 0; }
 .egg.was-tapped .egg-hint { display: none; }
@@ -404,8 +405,8 @@ button.egg-btn:hover .mascot, button.egg-btn:focus-visible .mascot { transform: 
 @media (max-width: 640px) {
   /* giraffe on the right, store badge bottom-left: they no longer overlap; bubble to the left of the head */
   .hero-media:not(.has-photos) .egg.egg-hero { left: auto; right: 0; transform: none; }
-  .egg-hero .egg-bubble { right: 72%; top: 0; width: min(230px, calc(100vw - 196px)); padding: 14px 38px 14px 14px; font-size: 14px; }
-  .egg-hero .egg-bubble::after { top: 22px; }
+  .egg-hero .egg-bubble { right: 68%; top: 36%; width: min(230px, calc(100vw - 196px)); padding: 14px 38px 14px 14px; font-size: 14px; }
+  .egg-hero .egg-bubble::after { display: block; top: -10px; right: 18px; bottom: auto; border: 10px solid transparent; border-bottom-color: var(--w); border-top: 0; }
   .egg-hint { right: 74%; top: 12%; font-size: 12px; padding: 6px 10px; }
 }
 @media (max-width: 640px) {
