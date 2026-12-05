@@ -481,7 +481,12 @@ class HomeHeroRenderTests(TestCase):
         html = self.client.get("/ru/").content.decode()
         self.assertIn('<span class="acc">домом</span>', html)   # orange last word of the headline
         self.assertIn('href="#animals"', html)                   # «choose a pet» button
-        self.assertIn("mascot/giraffe-wave.svg", html)           # mascot instead of photos
+        self.assertIn('class="egg egg-hero is-', html)           # interactive mascot in the hero
+        self.assertIn('class="egg-hint"', html)                  # «tap me»
+        self.assertNotIn('class="egg egg-footer', html)          # no second giraffe in the footer
+        from stores.models import StoreIndexPage
+        other = self.client.get(StoreIndexPage.objects.live().first().url).content.decode()
+        self.assertIn('class="egg egg-footer is-', other)       # other pages keep the footer giraffe
         self.assertIn('class="hero-badge"', html)               # store count badge
         self.assertNotIn('class="wrap quick"', html)             # quick links are gone
         self.assertIn('class="ticker"', html)

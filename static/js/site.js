@@ -60,7 +60,7 @@
     });
   }
 
-  // footer giraffe: a fact per click, the promo code after N clicks (core/easter.py)
+  // interactive giraffe (home hero / footer): a fact per click, the promo code after N clicks (core/easter.py)
   const egg = document.querySelector("[data-egg]");
   if (egg) {
     const data = JSON.parse(document.getElementById("egg-data").textContent);
@@ -81,6 +81,7 @@
     };
     egg.querySelector(".egg-btn").addEventListener("click", () => {
       clicks++;
+      egg.classList.add("was-tapped");  // hides the «tap me» hint
       if (data.code && (found || clicks >= data.clicks)) {
         text.hidden = true;
         prize.hidden = false;

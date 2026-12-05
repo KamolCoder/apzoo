@@ -147,8 +147,21 @@ p { margin: 0; }
 .hero .btns { margin-top: 40px; }
 .hero-media { position: relative; height: 100%; min-height: 440px; }
 /* the mascot stands on the ticker; with photos it peeks in front of the collage */
-.hero-mascot { position: absolute; left: 50%; bottom: calc(-1 * clamp(40px, 6vw, 80px)); height: calc(100% + clamp(40px, 6vw, 80px)); width: auto; max-width: none; transform: translateX(-46%); z-index: 2; pointer-events: none; }
-.hero-media.has-photos .hero-mascot { left: auto; right: -2%; height: 62%; transform: none; }
+/* interactive giraffe in the hero (includes/giraffe.html, place="hero"); only its painted shapes take clicks */
+.egg.egg-hero { left: 50%; right: auto; bottom: calc(-1 * clamp(40px, 6vw, 80px)); width: auto; height: calc(100% + clamp(40px, 6vw, 80px)); aspect-ratio: 640 / 1000; transform: translateX(-46%); }
+.hero-media.has-photos .egg.egg-hero { left: auto; right: -2%; height: 62%; transform: none; }
+.egg-hero, .egg-hero .egg-btn { pointer-events: none; }
+.egg-hero .egg-btn { height: 100%; }
+.egg-hero .egg-bubble { pointer-events: auto; }
+.egg-hero .mascot { height: 100%; }
+.egg-hero button.egg-btn .mascot * { pointer-events: visiblePainted; cursor: pointer; }
+.egg-hero .egg-bubble { right: 58%; top: 6%; bottom: auto; z-index: 3; }
+.egg-hero .egg-bubble::after { top: 28px; bottom: auto; }
+.egg-hint { position: absolute; right: 64%; top: 14%; z-index: 3; padding: 8px 14px; background: var(--or); color: var(--bk); font-family: var(--display); font-size: 14px; font-weight: 600; white-space: nowrap; pointer-events: none; animation: egg-hint 1.6s ease-in-out infinite; }
+.egg-hint::after { content: ""; position: absolute; right: -8px; top: 50%; margin-top: -8px; border: 8px solid transparent; border-left-color: var(--or); border-right: 0; }
+.egg.was-tapped .egg-hint { display: none; }
+@keyframes egg-hint { 50% { transform: translateX(-6px); } }
+@media (prefers-reduced-motion: reduce) { .egg-hint { animation: none; } }
 .hero-ph { position: absolute; margin: 0; overflow: hidden; background: #161616; }
 .hero-ph img { width: 100%; height: 100%; object-fit: cover; }
 .hero-ph-1 { left: 0; top: 0; width: 62%; height: 100%; }
@@ -389,7 +402,14 @@ button.egg-btn:hover .mascot, button.egg-btn:focus-visible .mascot { transform: 
 .egg-code { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .egg-code code { font-family: var(--display); font-weight: 700; font-size: 20px; letter-spacing: .04em; color: var(--ink); background: var(--or); padding: 2px 8px; }
 @media (max-width: 640px) {
-  .egg { width: 84px; }
+  /* giraffe on the right, store badge bottom-left: they no longer overlap; bubble to the left of the head */
+  .hero-media:not(.has-photos) .egg.egg-hero { left: auto; right: 0; transform: none; }
+  .egg-hero .egg-bubble { right: 72%; top: 0; width: min(230px, calc(100vw - 196px)); padding: 14px 38px 14px 14px; font-size: 14px; }
+  .egg-hero .egg-bubble::after { top: 22px; }
+  .egg-hint { right: 74%; top: 12%; font-size: 12px; padding: 6px 10px; }
+}
+@media (max-width: 640px) {
+  .egg:not(.egg-hero) { width: 84px; }
   .egg-bubble { bottom: 96%; }
   .ftr-bottom { padding-right: 96px; }
   .egg-bubble { right: 0; bottom: 100%; width: min(300px, calc(100vw - 32px)); }

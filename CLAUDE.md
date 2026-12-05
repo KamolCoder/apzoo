@@ -21,7 +21,7 @@ self-hosted Unbounded + Golos Text fonts and Leaflet (no CDNs).
   UI strings `ui.py` (`{% t "key" %}`; no gettext), template tags `site_tags.py`, `seed_demo` (covers every page type,
   block and setting; `--missing` adds absent sections to a live site, `--photos` runs seed_photos), `import_stores`,
   `seed_photos` (sample Unsplash photos in the «Демо-фото (Unsplash)» collection; `--remove` deletes them).
-- `pages/` — Home (fixed section order: hero (headline with orange last word `|accent_last`, mascot giraffe-wave.svg
+- `pages/` — Home (fixed section order: hero (headline with orange last word `|accent_last`, interactive mascot (the giraffe rig)
   or up to 3 photos as a collage with the mascot in front, «choose a pet» → `#animals` + «find store», store count badge) →
   orange ticker (animals + their first product groups) → «Для кого покупаем?» (animal tiles with silhouettes, 3×2, +
   a black band per `for_all` section such as the vet pharmacy) → stores (count + search + map) → «Сейчас в Animal Planet»
@@ -67,7 +67,9 @@ Mascot: flat vector giraffe drawn in code (`core/mascot.py`: parts + pivots, pos
 writes `static/mascot/giraffe-<pose>[-mono].svg` (idle, stretch, talk, win, sleep, newyear, navruz, wave, head) and the
 inline rig `templates/includes/mascot_rig.svg` (pose / season classes on an ancestor move the parts via its own CSS);
 rerun it after editing `core/mascot.py` — a test fails on stale files. 404 uses giraffe-wave.svg.
-Footer giraffe (`{% giraffe %}`, `core/easter.py`, `includes/giraffe.html`, the rig): click → stretch + talk pose, random animal fact (20, ru/uz/en),
+Interactive giraffe (`{% giraffe %}`, `core/easter.py`, `includes/giraffe.html`, the rig) — on the home page it is the hero mascot
+(`{% giraffe "hero" %}`: wave pose, «Нажми на меня» hint, only painted shapes clickable; footer giraffe hidden via `{% block footer_giraffe %}`),
+other pages keep it in the footer: click → stretch + talk pose, random animal fact (20, ru/uz/en),
 after 7 clicks → win + wave pose, promo code from SiteSettings «Пасхалка с жирафом» (Metrika goal / GA4 event `giraffe_code`); seasonal
 looks by Tashkent time: hat + scarf 20 Dec–10 Jan, tulips + wreath in March, sleep pose with «Zzz» 22:00–07:00.
 Motion: `.reveal` / `.reveal-group` fade-in on scroll (only under `html.js`, off with reduced motion), ticker animation.

@@ -119,7 +119,7 @@
       {% with pp=s.privacy_page %}{% if pp and pp.localized.live %}<a href="{% pageurl pp.localized %}">{{ pp.localized.title }}</a>{% endif %}{% endwith %}
     </div>
   </div>
-  {% giraffe %}
+  {% block footer_giraffe %}{% giraffe %}{% endblock %}
 </footer>
 {% endwith %}
 {% wagtailuserbar "bottom-left" %}

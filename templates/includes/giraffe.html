@@ -1,6 +1,7 @@
 {% load site_tags %}
-<div class="egg {% if "night" in moods %}is-sleep{% else %}is-idle{% endif %}{% for m in moods %} is-{{ m }}{% endfor %}"{% if egg %} data-egg data-base="{% if "night" in moods %}is-sleep{% else %}is-idle{% endif %}"{% endif %}>
+<div class="egg egg-{{ place }} {{ base }}{% for m in moods %} is-{{ m }}{% endfor %}"{% if egg %} data-egg data-base="{{ base }}"{% endif %}>
   {% if egg %}
+  {% if place == "hero" %}<span class="egg-hint" aria-hidden="true">{% t "egg_hint" %}</span>{% endif %}
   <div class="egg-bubble" role="status" aria-live="polite" hidden>
     <button class="egg-x" type="button" aria-label="{% t 'close' %}" data-egg-close><svg class="icon"><use href="#i-close"/></svg></button>
     <p data-egg-text></p>

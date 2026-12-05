@@ -180,8 +180,9 @@ def two_digits(n):
 
 
 @register.inclusion_tag("includes/giraffe.html")
-def giraffe():
-    """Footer giraffe: seasonal look always; facts + promo code when the egg is on in SiteSettings."""
+def giraffe(place="footer"):
+    """Interactive giraffe (home hero, footer elsewhere): seasonal look always; facts + promo code
+    when the egg is on in SiteSettings. place="hero" waves by default and shows a «tap me» hint."""
     from core import easter
     from core.models import SiteSettings
     s = SiteSettings.load()
@@ -189,4 +190,6 @@ def giraffe():
     if s.egg_enabled:
         data = {"facts": easter.facts(current_lang()), "clicks": easter.EGG_CLICKS,
                 "code": s.egg_code, "note": s.egg_code_note, "ym": s.yandex_metrika_id}
-    return {"moods": easter.moods(), "egg": data}
+    moods = easter.moods()
+    base = "is-sleep" if "night" in moods else ("is-wave" if place == "hero" else "is-idle")
+    return {"moods": moods, "egg": data, "place": place, "base": base}
