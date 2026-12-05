@@ -2,6 +2,7 @@
 {% load static wagtailcore_tags wagtailimages_tags site_tags %}
 {% block extra_head %}{% if page.show_store_finder and stores_data %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">{% endif %}{% endblock %}
 {% block body_class %}is-home{% endblock %}
+{% block footer_giraffe %}{% endblock %}{# the interactive giraffe lives in the hero here #}
 {% block content %}
 {% find_page "pages.PartnersPage" as partners %}
 
@@ -20,7 +21,7 @@
       {% for block in page.hero_photos %}
       <figure class="hero-ph hero-ph-{{ forloop.counter }}">{% if forloop.first %}{% srcset_image block.value fill-{560x700,900x1120} format-webp sizes="(max-width: 900px) 70vw, 34vw" fetchpriority="high" alt="" %}{% else %}{% image block.value fill-480x480 format-webp loading="lazy" alt="" %}{% endif %}</figure>
       {% endfor %}
-      <img class="hero-mascot" src="{% static 'mascot/giraffe-wave.svg' %}" alt="" width="640" height="1000"{% if not page.hero_photos %} fetchpriority="high"{% endif %}>
+      {% giraffe "hero" %}
       {% if store_count %}<div class="hero-badge"><b>{{ store_count }}</b><span>{% t "stores_in_city" %}</span></div>{% endif %}
     </div>
   </div>
