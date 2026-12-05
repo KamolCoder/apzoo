@@ -112,11 +112,17 @@ def css_rules(scope=".mascot"):
 
 # ── parts ─────────────────────────────────────────────────────────────────────
 
+def _soft(fill, d, w=8):
+    """A filled path with rounded corners: a stroke of the same colour with round joins softens every sharp tip."""
+    return f'<path fill="{fill}" stroke="{fill}" stroke-width="{w}" stroke-linejoin="round" d="{d}"/>'
+
+
 def _leg(cx, fill, c):
     top, knee, hoof = 640, 800, GROUND - 26
-    return (f'<path fill="{c[fill]}" d="M{cx - 23} {top}H{cx + 23}L{cx + 15} {knee}Q{cx + 19} {knee + 12} {cx + 14} {knee + 24}'
-            f'L{cx + 13} {hoof}H{cx - 13}L{cx - 14} {knee + 24}Q{cx - 19} {knee + 12} {cx - 15} {knee}Z"/>'
-            f'<path fill="{c.get("hoof", c["ink"])}" d="M{cx - 15} {hoof}H{cx + 15}L{cx + 17} {GROUND}H{cx - 17}Z"/>')
+    return (_soft(c[fill], f"M{cx - 21} {top}H{cx + 21}L{cx + 13} {knee}Q{cx + 17} {knee + 12} {cx + 12} {knee + 24}"
+                  f"L{cx + 11} {hoof}H{cx - 11}L{cx - 12} {knee + 24}Q{cx - 17} {knee + 12} {cx - 13} {knee}Z", 6)
+            + _soft(c.get("hoof", c["ink"]), f"M{cx - 13} {hoof}H{cx + 13}L{cx + 14} {GROUND - 4}"
+                    f"Q{cx + 14} {GROUND - 2} {cx + 10} {GROUND - 2}H{cx - 10}Q{cx - 14} {GROUND - 2} {cx - 14} {GROUND - 4}Z", 6))
 
 
 def _spots(c, items):
@@ -126,7 +132,7 @@ def _spots(c, items):
 
 BODY = "M246 612C240 552 286 516 342 514L472 540C518 550 540 584 534 628C528 674 506 704 460 708H302C266 708 248 684 246 650Z"
 NECK = "M244 624C232 484 200 320 186 170L240 156C262 316 302 470 350 588Z"
-HEAD = "M258 152C258 116 228 100 196 108L128 128C98 137 84 160 90 184C96 208 124 216 150 210L216 202C246 198 260 182 258 152Z"
+HEAD = "M258 152C258 116 228 100 196 108C172 114 150 120 128 128C98 137 84 160 90 184C96 208 124 216 150 210L216 202C246 198 260 182 258 152Z"
 
 
 def build(pose="idle", accessories=(), mono=False, rig=False, uid="g"):
@@ -170,23 +176,23 @@ def build(pose="idle", accessories=(), mono=False, rig=False, uid="g"):
     head = (
         f'<g{cls("head")}{tr("head")}><g transform="translate(214 214) scale({HEAD_SCALE}) translate(-214 -214)">'
         # far ear, ossicones, near ear
-        f'<g{cls("ear")}{tr("ear")}><path fill="{c["far"]}" d="M240 118C262 92 292 86 308 90C298 108 270 124 244 128Z"/></g>'
-        f'<path fill="{c["body"]}" d="M199 113L195 70H209L213 111Z"/><circle cx="202" cy="64" r="11" fill="{c.get("tip", c["ink"])}"/>'
-        f'<path fill="{c["body"]}" d="M229 107L232 64H246L243 106Z"/><circle cx="239" cy="58" r="11" fill="{c.get("tip", c["ink"])}"/>'
+        f'<g{cls("ear")}{tr("ear")}><path fill="{c["far"]}" stroke="{c["far"]}" stroke-width="8" stroke-linejoin="round" d="M242 118C262 94 290 89 302 92C294 108 270 122 246 126Z"/></g>'
+        f'<path d="M205 112L202 70M237 106L239 64" stroke="{c["body"]}" stroke-width="14" stroke-linecap="round"/>'
+        f'<circle cx="202" cy="64" r="11" fill="{c.get("tip", c["ink"])}"/><circle cx="239" cy="58" r="11" fill="{c.get("tip", c["ink"])}"/>'
         f'<clipPath id="{uid}-hc"><path d="{HEAD}"/></clipPath>'
         f'<path fill="{c["body"]}" d="{HEAD}"/>'
         f'<g clip-path="url(#{uid}-hc)"><ellipse cx="114" cy="172" rx="36" ry="46" fill="{c["cream"]}"/>'
         f'<path fill="{c["spot"]}" d="M232 168C246 160 262 166 262 182L262 214L222 214C220 196 222 176 232 168Z"/></g>'
         f'<ellipse cx="103" cy="160" rx="5" ry="7" fill="{c["ink"]}" transform="rotate(-20 103 160)"/>'
         + "".join(face) +
-        f'<g{cls("ear")}{tr("ear")}><path fill="{c["body"]}" d="M246 130C270 112 302 108 318 114C306 132 276 146 250 146Z"/>'
-        f'<path fill="{c["cream"]}" d="M256 133C274 122 294 119 306 121C296 132 276 140 258 141Z"/></g>'
+        f'<g{cls("ear")}{tr("ear")}><path fill="{c["body"]}" stroke="{c["body"]}" stroke-width="8" stroke-linejoin="round" d="M248 130C270 114 298 111 312 116C302 132 276 144 252 144Z"/>'
+        f'<path fill="{c["cream"]}" stroke="{c["cream"]}" stroke-width="5" stroke-linejoin="round" d="M258 133C274 123 292 120 302 122C294 132 276 139 260 140Z"/></g>'
         + acc("wreath",
               "".join(f'<circle cx="{x}" cy="{y}" r="9" fill="{c[col]}"/><circle cx="{x}" cy="{y}" r="3.5" fill="{c["yellow"] if col != "yellow" else c["pink"]}"/>'
                       for x, y, col in [(182, 116, "pink"), (198, 108, "yellow"), (216, 106, "violet"),
                                         (234, 103, "pink"), (252, 104, "yellow"), (268, 112, "violet")]))
         + acc("hat",
-              f'<path fill="{c["red"]}" d="M174 122C182 80 214 46 252 40C278 36 302 46 308 66C294 60 278 64 272 76C266 86 264 98 264 108Z"/>'
+              f'<path fill="{c["red"]}" stroke="{c["red"]}" stroke-width="8" stroke-linejoin="round" d="M174 122C182 80 214 46 252 40C278 36 302 46 308 66C294 60 278 64 272 76C266 86 264 98 264 108Z"/>'
               f'<circle cx="310" cy="68" r="13" fill="{c["white"] if not mono else c["body"]}"/>'
               f'<rect x="166" y="106" width="106" height="22" rx="11" fill="{c["white"] if not mono else c["band"]}" transform="rotate(-11 219 117)"/>')
         + "</g></g>"
@@ -221,7 +227,8 @@ def build(pose="idle", accessories=(), mono=False, rig=False, uid="g"):
 
     tail = (f'<g{cls("tail")}{tr("tail")}><path d="M528 598C548 630 560 670 562 712" fill="none" stroke="{c["body"]}" '
             f'stroke-width="9" stroke-linecap="round"/><path fill="{c["ink"] if not mono else c["body"]}" '
-            f'd="M562 700C574 712 578 736 566 756C552 744 546 718 562 700Z"/></g>')
+            f'stroke="{c["ink"] if not mono else c["body"]}" stroke-width="8" stroke-linejoin="round" '
+            f'd="M562 704C572 714 575 734 566 750C555 740 551 720 562 704Z"/></g>')
 
     flowers = acc("flowers", "".join(
         f'<path d="M{x} {GROUND}V{GROUND - h}" stroke="{c["green"]}" stroke-width="5" stroke-linecap="round"/>'

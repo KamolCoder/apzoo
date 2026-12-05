@@ -402,9 +402,11 @@ button.egg-btn:hover .mascot, button.egg-btn:focus-visible .mascot { transform: 
 .egg-code { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .egg-code code { font-family: var(--display); font-weight: 700; font-size: 20px; letter-spacing: .04em; color: var(--ink); background: var(--or); padding: 2px 8px; }
 @media (max-width: 640px) {
-  .egg-hero .egg-bubble { right: auto; left: 50%; top: 2%; transform: translateX(-50%); width: min(300px, calc(100vw - 32px)); }
-  .egg-hero .egg-bubble::after { display: none; }
-  .egg-hint { right: 70%; top: 10%; font-size: 12px; padding: 6px 10px; }
+  /* giraffe on the right, store badge bottom-left: they no longer overlap; bubble to the left of the head */
+  .hero-media:not(.has-photos) .egg.egg-hero { left: auto; right: 0; transform: none; }
+  .egg-hero .egg-bubble { right: 72%; top: 0; width: min(230px, calc(100vw - 196px)); padding: 14px 38px 14px 14px; font-size: 14px; }
+  .egg-hero .egg-bubble::after { top: 22px; }
+  .egg-hint { right: 74%; top: 12%; font-size: 12px; padding: 6px 10px; }
 }
 @media (max-width: 640px) {
   .egg:not(.egg-hero) { width: 84px; }
